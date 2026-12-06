@@ -50,13 +50,23 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle;white-s
 .g7 i.s{background:var(--bad)}
 .bar{height:8px;border-radius:4px;background:var(--line);min-width:70px}
 .bar i{display:block;height:100%;border-radius:4px;background:var(--ac)}
-.cols{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:130px}
-.cols div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;font-size:11px;color:var(--mut)}
-.cols i{width:46%;display:inline-block;border-radius:3px 3px 0 0}
-.pair{display:flex;gap:3px;align-items:flex-end;height:100px}
+.cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.cc{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}
+.pair{display:flex;gap:3px;align-items:flex-end;height:92px}
+.pair i{width:14px;display:block;border-radius:3px 3px 0 0}
 .scale-bar{background:var(--acs);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:13px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:860px){.g2{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.g2>*,.card{min-width:0}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){td{white-space:normal}.w{padding:10px}.card{overflow-x:auto}.cap-txt{min-width:0}}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.verdict{border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:600}
+.verdict.ok{background:var(--oks);color:var(--ok)}.verdict.bad{background:var(--bads);color:var(--bad)}.verdict.wa{background:var(--was);color:var(--wa)}
+.sc{border:2px solid var(--line);border-radius:12px;padding:12px}.sc.on{border-color:var(--ac)}
+.sc b.big{font-size:22px;display:block}
+.fld{display:flex;flex-direction:column;gap:2px;font-size:13px;margin-bottom:8px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--ac);font-weight:600}
+@media print{.top .row,.tabs,#asm,.cap button,#vxc,.sel,footer button{display:none!important}body{background:#fff}}
 .hide{display:none}
 .mu{color:var(--mut);font-size:13px}
 footer{color:var(--mut);font-size:12.5px;margin:14px 0}
@@ -74,6 +84,7 @@ footer{color:var(--mut);font-size:12.5px;margin:14px 0}
       <span class="mu" style="margin-left:4px">View</span>
       <button id="vb" aria-pressed="false">Baseline</button>
       <button id="vm" aria-pressed="true">With operating model</button>
+      <button onclick="window.print()" aria-label="Print one page summary">Print one-pager</button>
     </div>
   </div>
 
@@ -100,13 +111,40 @@ footer{color:var(--mut);font-size:12.5px;margin:14px 0}
     <button data-t="gt" aria-pressed="false">Audit gates</button>
     <button data-t="hl" aria-pressed="false">Health and triggers</button>
     <button data-t="nd" aria-pressed="false">Renewals and expansion</button>
+    <button data-t="hg" aria-pressed="false">Handover gate</button>
+    <button data-t="vx" aria-pressed="false">Value and expansion</button>
     <button data-t="tm" aria-pressed="false">Team and product loop</button>
   </div>
 
   <section id="ov"></section>
   <section id="gt" class="hide"></section>
   <section id="hl" class="hide"></section>
-  <section id="nd" class="hide"></section>
+  <section id="nd" class="hide">
+    <div class="card" id="asm" style="margin-bottom:12px">
+      <h3>Assumptions you can change</h3>
+      <div class="sel"><button data-p="pess">Pessimistic</button><button data-p="base" aria-pressed="true">Base</button><button data-p="opt">Optimistic</button></div>
+      <div class="g2">
+        <label class="fld">Share of at-risk renewal ARR lost: <b id="lv">35%</b><input id="ls" type="range" min="10" max="70" value="35"></label>
+        <label class="fld">Expansions closed with a pre-renewal play: <b id="cmv">50%</b><input id="cms" type="range" min="20" max="80" value="50"></label>
+        <label class="fld">Expansions closed without a play: <b id="cbv">25%</b><input id="cbs" type="range" min="5" max="50" value="25"></label>
+      </div>
+    </div>
+    <div id="ndc"></div>
+  </section>
+  <section id="hg" class="hide"></section>
+  <section id="vx" class="hide">
+    <div class="card" id="vxc" style="margin-bottom:12px">
+      <h3>Customer profile</h3>
+      <div class="sel"><button data-sc="0.6">Conservative</button><button data-sc="1" aria-pressed="true">Base</button><button data-sc="1.2">Optimistic</button></div>
+      <div class="g2">
+        <label class="fld">Employees: <b id="emv">150</b><input id="em" type="range" min="20" max="1000" step="10" value="150"></label>
+        <label class="fld">Frameworks: <b id="fwv">2</b><input id="fw" type="range" min="1" max="5" value="2"></label>
+        <label class="fld">Security questionnaires per quarter: <b id="qnv">12</b><input id="qn" type="range" min="0" max="40" value="12"></label>
+      </div>
+      <div class="sel" style="margin:6px 0 0"><span class="mu">Growth trigger</span><button data-tr="ai" aria-pressed="true">AI product launch</button><button data-tr="up">Enterprise upmarket push</button><button data-tr="gl">Multi-office expansion</button></div>
+    </div>
+    <div id="vxo"></div>
+  </section>
   <section id="tm" class="hide">
     <div class="g2">
       <div class="card">
@@ -126,7 +164,7 @@ footer{color:var(--mut);font-size:12.5px;margin:14px 0}
     </div>
   </section>
 
-  <footer>Illustrative simulation. Accounts, ARR, rates and conversions are assumptions: a 16-account sample ($2.96M ARR, representing ~50% of a ~$6M Mid-Market &amp; Enterprise book), gates G0 to G6, a rescue and weekly stuck review from week 4, 35% of at-risk renewal ARR lost, and 50% of qualified expansions closing with a pre-renewal play versus 25% without. Replace with real data in week one.</footer>
+  <footer>Illustrative simulation. Accounts, ARR, rates and conversions are assumptions: a 16-account sample ($2.96M ARR, representing ~50% of a ~$6M Mid-Market &amp; Enterprise book), gates G0 to G6, a rescue and weekly stuck review from week 4, 35% of at-risk renewal ARR lost, and 50% of qualified expansions closing with a pre-renewal play versus 25% without. Replace with real data in week one. The renewal-loss and expansion rates can be changed on the Renewals tab.</footer>
 </div>
 
 <script>
@@ -141,23 +179,25 @@ const A=[
   ['Vertex Legal',130,['SOC 2'],1,.38,.5,20,'',null],
   ['Cobalt Insure',250,['ISO 27001','GDPR'],3,.12,.55,22,'Policy approvals pending',['SOC 2',45]],
   ['Meridian EdTech',120,['SOC 2'],0,.42,.5,10,'',['GDPR',40]],
-  ['Zephyr Cloud',230,['SOC 2','ISO 27001','HIPAA'],2,.1,.5,26,'Multi-entity scoping unresolved',['PCI',60]],
+  ['Zephyr Cloud',230,['SOC 2','ISO 27001','HIPAA'],2,.1,.26,26,'Multi-entity scoping unresolved',['PCI',60]],
   ['Atlas Mobility',170,['SOC 2'],4,.38,.48,28,'',null],
   ['Pine Robotics',110,['SOC 2'],5,.4,.5,30,'',null],
   ['Quanta Bio',220,['SOC 2','HIPAA'],3,.12,.5,24,'Champion left, no sponsor',['ISO 27001',65]],
   ['Ember Retail',140,['SOC 2','PCI'],6,.38,.48,32,'',null],
-  ['Sable Capital',200,['ISO 27001'],4,.14,.5,34,'Access reviews overdue',['SOC 2',50]],
+  ['Sable Capital',200,['ISO 27001'],4,.14,.12,34,'Access reviews overdue',['SOC 2',50]],
   ['Tern Aviation',160,['SOC 2'],7,.4,.5,36,'',null],
-  ['Delta Grid',180,['SOC 2','ISO 27001'],6,.1,.5,38,'Integration coverage low',['HIPAA',55]]
+  ['Delta Grid',180,['SOC 2','ISO 27001'],6,.1,.28,38,'Integration coverage low',['HIPAA',55]]
 ].map(a=>({n:a[0],arr:a[1],fw:a[2],s:a[3],r:a[4],r2:a[5],rn:a[6],why:a[7],x:a[8],sp:a[0]==='Quanta Bio'?[8,14]:null}));
 
 const BL=[
-  ['Custom EHR evidence connector',2,430,3,9,19],
-  ['Multi-entity scoping',2,480,4,10,22],
-  ['Auditor evidence-request sync',4,840,2,8,16],
-  ['Bulk access-review reminders',3,560,5,12,21],
-  ['Policy approval workflows',2,290,6,13,24]
+  ['Custom EHR evidence connector',2,430,3,9,19,'Integrations PM'],
+  ['Multi-entity scoping',2,480,4,10,27,'Platform PM'],
+  ['Auditor evidence-request sync',4,840,2,8,16,'Auditor Ops lead'],
+  ['Bulk access-review reminders',3,560,5,12,21,'Workflow PM'],
+  ['Policy approval workflows',2,290,6,13,30,'Workflow PM']
 ];
+const ASM={loss:.35,cm:.5,cb:.25};
+const PRE={pess:{loss:.5,cm:.35,cb:.25},base:{loss:.35,cm:.5,cb:.25},opt:{loss:.25,cm:.6,cb:.25}};
 
 const CH=[
   [0,'ov','Half the enterprise book stalls before its first audit','Enterprise compliance projects run to a fixed audit window. When implementation and Customer Success sit apart, accounts stall at evidence collection and arrive at renewal without a report. Baseline shows how the book looks today.'],
@@ -167,7 +207,7 @@ const CH=[
   [14,'nd','Renewals and expansion are planned before the audit finishes','Renewals are tied to the audit calendar. When the report is issued, a next-framework play starts 12 weeks ahead of renewal, with Sales.'],
   [18,'tm','Capacity follows the deal flow, and managers get a rigor scorecard','Signed deals turn into implementation hours, so staffing leads volume. The scorecard keeps coaching and plan quality even across the four leads.'],
   [22,'tm','Product blockers become permanent fixes','The top blockers go to Product with ARR attached. Manual workarounds stop once a fix ships.'],
-  [24,'ov','Six months later','Compare baseline with the operating model: fewer stuck accounts, less renewal ARR at risk, and a higher NDR forecast. All numbers are assumptions to replace with real data.']
+  [24,'ov','Six months later','Compare baseline with the operating model: fewer stuck accounts, less renewal ARR at risk, and a higher NDR forecast, with a few accounts and blockers still open. Try the Handover gate and Value and expansion tabs. All numbers are assumptions to replace with real data.']
 ];
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -181,9 +221,11 @@ function hl(a,w,m){
   const s=st(a,w,m),on=a.sp&&w>=a.sp[0]&&w<=a.sp[1],fix=m==='m'&&on&&w>=a.sp[0]+2;
   const trig=on&&!fix,spv=on?(fix?70:25):85;
   const sc=Math.round(.25*clamp(35+s.p*11,0,100)+.25*clamp(25+s.p*12,0,100)+.15*clamp(40+s.p*9,0,100)+.2*(s.stuck?30:80)+.15*spv);
-  return{...s,sc,trig,rag:trig||sc<55?'R':sc<72?'A':'G'};
+  const o=(a.n.length*3+a.n.charCodeAt(1))%9-4,sc2=clamp(sc+o,0,100);
+  return{...s,sc:sc2,trig,rag:trig||sc2<55?'R':sc2<72?'A':'G'};
 }
-function calc(w,m){
+function calc(w,m,P){
+  P=P||ASM;
   const rows=A.map(a=>({a,...hl(a,w,m)})),live=rows.filter(r=>r.started),hist=[0,0,0,0,0,0,0];
   live.forEach(r=>hist[r.g]++);
   const risk=rows.filter(r=>r.a.rn>w&&r.a.rn-w<=12&&r.g<4).reduce((x,r)=>x+r.a.arr,0);
@@ -193,10 +235,10 @@ function calc(w,m){
       const g=st(a,a.rn,m).g;
       coh+=a.arr;
       if(g<4)ar+=a.arr;
-      else if(g>=5&&a.x)ex+=a.x[1]*(m==='m'?.5:.25);
+      else if(g>=5&&a.x)ex+=a.x[1]*(m==='m'?P.cm:P.cb);
     }
   });
-  return{rows,stuck:live.filter(r=>r.stuck).length,avg:live.length?live.reduce((x,r)=>x+r.g,0)/live.length:0,risk,hist,ndr:coh?Math.round((coh-.35*ar+ex)/coh*100):null,coh};
+  return{rows,stuck:live.filter(r=>r.stuck).length,avg:live.length?live.reduce((x,r)=>x+r.g,0)/live.length:0,risk,hist,ndr:coh?Math.round((coh-P.loss*ar+ex)/coh*100):null,coh};
 }
 
 let w=0,sp=1,play=true,vm='m',tab='ov',ci=-1,deals=8,scaleFull=false;
@@ -206,7 +248,7 @@ const rg=r=>`<span class="c ${r==='R'?'bad':r==='A'?'wa':'ok'}">${{R:'Red',A:'Am
 
 function kpis(b,m){
   const mult=scaleFull?2:1;
-  const f=(l,x,y,sub)=>`<div class="card kp"><span>${l}</span><div class="v"><b>${y}</b><i>${x}</i></div><small>${sub}</small></div>`;
+  const f=(l,x,y,sub)=>{const mo=vm==='m';return `<div class="card kp"><span>${l}</span><div class="v"><b>${mo?y:x}</b><i${mo?'':' style="text-decoration:none"'}>${mo?x:'model '+y}</i></div><small>${mo?sub:'Baseline view'}</small></div>`};
   return f('Stuck before first audit',b.stuck*mult,m.stuck*mult,'Operating model vs. baseline')+
          f('Average gate reached','G'+b.avg.toFixed(1),'G'+m.avg.toFixed(1),'Across active cohort (G0–G6)')+
          f('Renewal ARR at risk (12 wks)',K(b.risk),K(m.risk),'Accounts < G4 inside 12-wk window')+
@@ -214,8 +256,8 @@ function kpis(b,m){
 }
 
 function bars(b,m){
-  const mx=Math.max(...b.hist,...m.hist,1);
-  return`<div class="cols">${G.map((g,i)=>`<div><div class="pair"><i style="height:${b.hist[i]/mx*100}%;background:var(--line)"></i><i style="height:${m.hist[i]/mx*100}%;background:var(--ac)"></i></div>G${i}</div>`).join('')}</div><p class="mu">Grey: baseline. Purple: with the operating model. Accounts by furthest gate reached.</p>`;
+  const mx=Math.max(...b.hist,...m.hist,1),H=88,mu=scaleFull?2:1,px=n=>n?Math.max(4,n/mx*H):0;
+  return`<div class="cols">${G.map((g,i)=>`<div class="cc"><div class="pair"><i style="height:${px(b.hist[i])}px;background:var(--mut);opacity:.45"></i><i style="height:${px(m.hist[i])}px;background:var(--ac)"></i></div><b>G${i}</b><span>${b.hist[i]*mu} / ${m.hist[i]*mu}</span></div>`).join('')}</div><p class="mu">Grey: baseline. Purple: with the operating model. Labels show baseline / model account counts by furthest gate reached.</p>`;
 }
 
 const ovH=(b,m)=>`
@@ -246,8 +288,10 @@ function hlH(){
 }
 
 function ndH(){
+  const SN=['pess','base','opt'],SL={pess:'Pessimistic',base:'Base',opt:'Optimistic'};
   const R=calc(w,vm).rows.filter(r=>r.a.rn>w&&r.a.rn-w<=14).sort((x,y)=>x.a.rn-y.a.rn),b=calc(w,'b'),m=calc(w,'m');
-  return`<div class="g2"><div class="card tw"><h3>Renewals in the next 14 weeks</h3><table><tr><th>Account</th><th>Renews</th><th>Stage</th><th>Risk</th><th>Expansion</th></tr>${R.length?R.map(r=>`<tr><td>${r.a.n}</td><td>in ${Math.round(r.a.rn-w)} wks</td><td>G${r.g}</td><td>${r.g<4?'<span class="c bad">No readiness yet</span>':'<span class="c ok">On track</span>'}</td><td>${r.a.x?(vm==='m'&&r.g>=5?`<span class="c ac">${r.a.x[0]} play, ${'$'+r.a.x[1]+'K'}</span>`:`<span class="mu">${r.a.x[0]}, not started</span>`):'<span class="mu">None</span>'}</td></tr>`).join(''):'<tr><td colspan="5" class="mu">No renewals in the window.</td></tr>'}</table></div><div class="card"><h3>NDR, renewed cohort so far</h3><p class="mu">${M(m.coh)} ARR has renewed (${scaleFull?'full ~$6M book scale':'16-account sample'}).</p><div class="kp"><span>Baseline</span><div class="v"><b>${b.ndr==null?'n/a':b.ndr+'%'}</b></div></div><div class="kp" style="margin-top:8px"><span>With operating model</span><div class="v"><b>${m.ndr==null?'n/a':m.ndr+'%'}</b></div></div><p class="mu">Renewal tied to audit readiness. Expansion starts 12 weeks before renewal, with Sales.</p></div></div>`;
+  return`<div class="g2"><div class="card tw"><h3>Renewals in the next 14 weeks</h3><table><tr><th>Account</th><th>Renews</th><th>Stage</th><th>Risk</th><th>Expansion</th></tr>${R.length?R.map(r=>`<tr><td>${r.a.n}</td><td>in ${Math.round(r.a.rn-w)} wks</td><td>G${r.g}</td><td>${r.g<4?'<span class="c bad">No readiness yet</span>':'<span class="c ok">On track</span>'}</td><td>${r.a.x?(vm==='m'&&r.g>=5?`<span class="c ac">${r.a.x[0]} play, ${'$'+r.a.x[1]+'K'}</span>`:`<span class="mu">${r.a.x[0]}, not started</span>`):'<span class="mu">None</span>'}</td></tr>`).join(''):'<tr><td colspan="5" class="mu">No renewals in the window.</td></tr>'}</table></div><div class="card"><h3>NDR, renewed cohort so far</h3><p class="mu">${M(m.coh)} ARR has renewed (${scaleFull?'full ~$6M book scale':'16-account sample'}).</p><div class="kp"><span>Baseline</span><div class="v"><b>${b.ndr==null?'n/a':b.ndr+'%'}</b></div></div><div class="kp" style="margin-top:8px"><span>With operating model</span><div class="v"><b>${m.ndr==null?'n/a':m.ndr+'%'}</b></div></div><p class="mu">Renewal tied to audit readiness. Expansion starts 12 weeks before renewal, with Sales.</p>
+  <h3 style="margin-top:10px">Sensitivity</h3><table><tr><th>Scenario</th><th>Baseline</th><th>Model</th></tr>${SN.map(k=>{const x=calc(w,'b',PRE[k]).ndr,y=calc(w,'m',PRE[k]).ndr;return`<tr><td>${SL[k]}</td><td>${x==null?'n/a':x+'%'}</td><td><b>${y==null?'n/a':y+'%'}</b></td></tr>`}).join('')}</table></div></div>`;
 }
 
 function team(){
@@ -257,12 +301,81 @@ function team(){
   const rp=vm==='m'?clamp((w-RW)/16,0,1):0;
   const L=[['Mid-market lead',62,58,20,24],['Enterprise lead',70,66,18,20],['Implementation lead',55,52,25,28],['Technical GRC lead (assumed)',48,45,28,30]];
   $('mg').innerHTML=L.map(l=>`<div style="margin-bottom:8px"><b>${l[0]}</b><div class="mu">Coaching cadence ${Math.round(l[1]+l[3]*rp)}%</div><div class="bar"><i style="width:${l[1]+l[3]*rp}%"></i></div><div class="mu">Plan quality ${Math.round(l[2]+l[4]*rp)}%</div><div class="bar"><i style="width:${l[2]+l[4]*rp}%"></i></div></div>`).join('');
-  $('bl').innerHTML=`<table><tr><th>Blocker</th><th>Accounts</th><th>ARR affected</th><th>Status</th><th>Manual hours</th></tr>${BL.map(b=>{const s=vm==='m'?(w>=b[5]?'Fix shipped':w>=b[4]?'Prioritized':w>=b[3]?'Reported':'Unseen'):(w>=b[3]?'Manual workaround':'Unseen'),stop=vm==='m'&&w>=b[5]?b[5]:w,h=Math.max(0,Math.round((stop-b[3])*b[1]*3));return`<tr><td>${b[0]}</td><td>${b[1]*(scaleFull?2:1)}</td><td>${K(b[2])}</td><td><span class="c ${s==='Fix shipped'?'ok':s==='Prioritized'?'ac':s==='Unseen'?'':'wa'}">${s}</span></td><td>${h*(scaleFull?2:1)}</td></tr>`}).join('')}</table><p class="mu">Manual hours = accounts × 3 hours a week while the workaround lasts (assumed).</p>`;
+  $('bl').innerHTML=`<table><tr><th>Blocker</th><th>Accounts</th><th>ARR affected</th><th>Status</th><th>Owner</th><th>Ship week</th><th>Manual hours</th></tr>${BL.map(b=>{const s=vm==='m'?(w>=b[5]?'Fix shipped':w>=b[4]?'Prioritized':w>=b[3]?'Reported':'Unseen'):(w>=b[3]?'Manual workaround':'Unseen'),stop=vm==='m'&&w>=b[5]?b[5]:w,h=Math.max(0,Math.round((stop-b[3])*b[1]*3));return`<tr><td>${b[0]}</td><td>${b[1]*(scaleFull?2:1)}</td><td>${K(b[2])}</td><td><span class="c ${s==='Fix shipped'?'ok':s==='Prioritized'?'ac':s==='Unseen'?'':'wa'}">${s}</span></td><td class="mu">${b[6]}</td><td>${vm==='m'?(w>=b[5]?'Shipped':'Week '+b[5]):'No fix planned'}</td><td>${h*(scaleFull?2:1)}</td></tr>`}).join('')}</table><p class="mu">Manual hours = accounts × 3 hours a week while the workaround lasts (assumed).</p>`;
+}
+
+
+/* ---------- Module B: handover gate ---------- */
+const CK=[
+ ['Connector and asset coverage','95% or more','p',95,'G1 Evidence flowing','Implementation specialist','Re-authorise failing connectors and sync the asset register'],
+ ['System checks passing','85% or more','p',85,'G2 Controls and policies','Solutions architect','Fix failing API controls and re-run the checks'],
+ ['Workflow checks assigned','100%','p',100,'G2 Controls and policies','CSM','Give every recurring check a named owner and schedule'],
+ ['People ops and policy automation','90% acknowledged, HRMS live','p',90,'G2 Controls and policies','Customer People Ops lead','Turn on joiner and leaver triggers and chase acknowledgements'],
+ ['Drift and remediation routing','Slack or Jira routing set up','b',1,'G3 Readiness','Implementation specialist','Route nudges and rule alerts to the customer Slack or Jira'],
+ ['Audit window and auditor','Dates locked, auditor workspace ready','b',1,'G4 Audit underway','CSM','Lock audit dates and provision the auditor workspace'],
+ ['CS value and expansion baseline','Trust Center live, next framework logged','b',1,'G6 Expansion planned','CSM','Publish the Trust Center and log the next framework in the CRM']
+];
+const HA=[
+ {k:'ready',n:'Orbit Logistics',t:'Green, ready',v:[97,91,100,96,1,1,1],note:'All seven checks pass.'},
+ {k:'blocked',n:'Helio Health',t:'Blocked, connector drift',v:[82,88,74,93,0,1,0],note:'IdP and MDM connectors have authentication errors, so coverage fell below target.'},
+ {k:'override',n:'Cobalt Insure',t:'Override requested',v:[96,79,100,91,1,1,1],note:'One check is under target. The CSM asks to exit hypercare anyway because the audit date is close.'}
+];
+let hgA='ready',hgM='gated',hgOv=false;
+const pass=(c,x)=>c[2]==='p'?x>=c[3]:!!x;
+function hgR(){
+  const a=HA.find(x=>x.k===hgA),res=CK.map((c,i)=>({c,x:a.v[i],ok:pass(c,a.v[i])})),f=res.filter(r=>!r.ok).length;
+  const ov=a.k==='override'&&hgOv,open=f===0||ov;
+  const ET=4+6*f,GT=4+Math.round(1.5*f),EH=Math.round(ET*1.5),GH=GT,EHl=Math.max(40,92-8*f),GHl=92-2*f,mode=hgM;
+  const col=(t,tk,hr,hl,on)=>`<div class="sc ${on?'on':''}"><h3>${t}</h3><span class="mu">90-day support tickets</span><b class="big">${tk}</b><span class="mu">CSM reactive hours</span><b class="big">${hr}</b><span class="mu">Renewal health (out of 100)</span><b class="big">${hl}</b></div>`;
+  $('hg').innerHTML=`<div class="card">
+    <h3>Handover gate: seven checks before Implementation exits hypercare</h3>
+    <div class="sel">${HA.map(x=>`<button onclick="hgA='${x.k}';hgOv=false;render()" aria-pressed="${hgA===x.k}">${x.n} · ${x.t}</button>`).join('')}</div>
+    <p class="mu">${a.note}</p>
+    <div class="verdict ${f===0?'ok':ov?'wa':'bad'}">${f===0?'Gate passed: ready to exit hypercare':ov?'Override approved: exit allowed with accepted risk':'Gate closed: '+f+' check'+(f>1?'s':'')+' failing'}</div>
+    <div class="tw"><table><tr><th>Check</th><th>Target</th><th>Actual</th><th>Result</th><th>Maps to gate</th><th>Owner</th><th>Next action</th></tr>
+    ${res.map(r=>`<tr><td>${r.c[0]}</td><td class="mu">${r.c[1]}</td><td>${r.c[2]==='p'?r.x+'%':r.x?'Yes':'No'}</td><td>${r.ok?'<span class="c ok">Pass</span>':'<span class="c bad">Fail</span>'}</td><td class="mu">${r.c[4]}</td><td>${r.ok?'':r.c[5]}</td><td>${r.ok?'':r.c[6]}</td></tr>`).join('')}</table></div>
+    ${a.k==='override'?`<div style="margin-top:10px"><button class="cta" onclick="hgOv=!hgOv;render()">${hgOv?'Withdraw override':'Approve override as VP CX'}</button> <span class="mu">${hgOv?'Approved. Expires in 14 days. Risk accepted: six system controls may fail at audit. Compensating step: weekly check by the solutions architect.':'Pending. An override needs a named approver, an expiry date, and the risk written down.'}</span></div>`:''}
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Early handover versus gated handover (90 days after handover)</h3>
+    <div class="sel"><button onclick="hgM='early';render()" aria-pressed="${mode==='early'}">Simulate early handover</button><button onclick="hgM='gated';render()" aria-pressed="${mode==='gated'}">Simulate gated handover</button></div>
+    <div class="g2">${col('Early handover',ET,EH,EHl,mode==='early')}${col('Gated handover',GT,GH,GHl,mode==='gated')}</div>
+    <p class="mu">${open&&f>0?'With the override the account leaves hypercare early, so it behaves like the early path.':''} Assumptions: each failing check adds about 6 setup tickets in 90 days if handed over early, and about 1.5 if fixed at the gate; 4 baseline tickets; 1.5 CSM hours per early ticket and 1 hour per gated ticket; renewal health starts at 92 and loses 8 points per failing check if early, 2 if gated. Replace with real ticket data.</p>
+  </div>`;
+}
+
+/* ---------- Module C: value and expansion ---------- */
+let vsc=1,vtr='ai';
+const TR={
+ ai:['AI governance pack','ISO 42001, EU AI Act and NIST AI RMF frameworks added on the same control set'],
+ up:['Trust Center and AI security questionnaire','Share live security posture with enterprise buyers and answer questionnaires faster'],
+ gl:['Location-based compliance management','Manage region and office requirements across new locations']
+};
+function vxR(){
+  const em=+$('em').value,fw=+$('fw').value,qn=+$('qn').value;
+  $('emv').textContent=em;$('fwv').textContent=fw;$('qnv').textContent=qn;
+  const sc=Math.min(3,Math.max(.5,em/150)),RATE=75,REUSE=.9,QB=6,QA=.42,EM=80,EA=30,DV=40,SHARE=.25;
+  const qH=qn*(QB-QA)*vsc,man=EM*fw*sc,aut=EA*sc*(1+(fw-1)*(1-REUSE)),eH=(man-aut)*vsc,tot=qH+eH,cost=tot*RATE;
+  const deals=qn*SHARE,pipe=deals*DV,addM=EM*sc,addA=EA*sc*(1-REUSE);
+  const tr=TR[vtr],f0=n=>Math.round(n).toLocaleString('en-US');
+  $('vxo').innerHTML=`<div class="g2">
+   <div class="card"><h3>Executive business review card</h3>
+    <div class="k" style="margin-top:8px">
+     <div class="card kp"><span>Hours saved per quarter</span><div class="v"><b>${f0(tot)}</b></div><small>${f0(qH)} questionnaires, ${f0(eH)} evidence collection</small></div>
+     <div class="card kp"><span>Cost avoided per quarter</span><div class="v"><b>$${f0(cost)}</b></div><small>At $${RATE} per hour (assumed)</small></div>
+     <div class="card kp"><span>Deal value in security review</span><div class="v"><b>$${f0(pipe*1000)}</b></div><small>${deals.toFixed(1)} deals per quarter reviewed faster. Not counted as revenue.</small></div>
+    </div>
+    <p class="mu">Questionnaire turnaround drops from 6 hours to 25 minutes each (assumed).</p></div>
+   <div class="card"><h3>Recommended expansion play, day 60 after the audit</h3>
+    <p><span class="c ac">${tr[0]}</span></p><p class="mu">${tr[1]}</p>
+    <p class="mu">Because about 90% of controls are reused across frameworks (assumed), adding a framework costs roughly <b>${f0(addA)} hours</b> a quarter instead of <b>${f0(addM)}</b> manually.</p></div></div>
+  <details class="card" style="margin-top:12px"><summary>How this is calculated</summary>
+   <p class="mu">Questionnaire hours saved = questionnaires × (6 − 0.42) × scenario factor (${vsc}). Evidence hours saved = (80 × frameworks × size factor − 30 × size factor × (1 + (frameworks − 1) × 10%)) × scenario factor. Size factor = employees ÷ 150, limited to 0.5 to 3. Cost avoided = hours × $75. Deal value = questionnaires × 25% tied to live deals × $40K average deal. Every constant is an assumption to replace with the customer's data. Product names and the 90% reuse figure follow public positioning and should be verified before you present them.</p></details>`;
 }
 
 function show(t){
   tab=t;
-  ['ov','gt','hl','nd','tm'].forEach(x=>$(x).classList.toggle('hide',x!==t));
+  ['ov','gt','hl','nd','hg','vx','tm'].forEach(x=>$(x).classList.toggle('hide',x!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
 }
 
@@ -276,7 +389,9 @@ function render(){
   if(tab==='ov')$('ov').innerHTML=ovH(b,m);
   else if(tab==='gt')$('gt').innerHTML=gtH();
   else if(tab==='hl')$('hl').innerHTML=hlH();
-  else if(tab==='nd')$('nd').innerHTML=ndH();
+  else if(tab==='nd'){$('ndc').innerHTML=ndH();$('lv').textContent=Math.round(ASM.loss*100)+'%';$('cmv').textContent=Math.round(ASM.cm*100)+'%';$('cbv').textContent=Math.round(ASM.cb*100)+'%'}
+  else if(tab==='hg')hgR();
+  else if(tab==='vx')vxR();
   else team();
 }
 
@@ -306,6 +421,12 @@ $('sc').oninput=e=>{w=+e.target.value;setP(false);upd()};
 $('vb').onclick=()=>{vm='b';render()};
 $('vm').onclick=()=>{vm='m';render()};
 $('dl').oninput=e=>{deals=+e.target.value;render()};
+$('ls').oninput=e=>{ASM.loss=e.target.value/100;render()};
+$('cms').oninput=e=>{ASM.cm=e.target.value/100;render()};
+$('cbs').oninput=e=>{ASM.cb=e.target.value/100;render()};
+$('asm').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;Object.assign(ASM,PRE[b.dataset.p]);$('ls').value=ASM.loss*100;$('cms').value=ASM.cm*100;$('cbs').value=ASM.cb*100;document.querySelectorAll('#asm button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
+['em','fw','qn'].forEach(id=>$(id).oninput=()=>render());
+$('vxc').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sc){vsc=+b.dataset.sc;document.querySelectorAll('#vxc button[data-sc]').forEach(x=>x.setAttribute('aria-pressed',x===b))}if(b.dataset.tr){vtr=b.dataset.tr;document.querySelectorAll('#vxc button[data-tr]').forEach(x=>x.setAttribute('aria-pressed',x===b))}render()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){setP(false);show(b.dataset.t);render()}};
 
 setInterval(()=>{if(!play)return;w=Math.min(24,w+.12*sp);if(w>=24)setP(false);upd()},250);
