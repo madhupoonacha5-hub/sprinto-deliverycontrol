@@ -66,7 +66,14 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle;white-s
 .sc b.big{font-size:22px;display:block}
 .fld{display:flex;flex-direction:column;gap:2px;font-size:13px;margin-bottom:8px}
 details{margin-top:10px}summary{cursor:pointer;color:var(--ac);font-weight:600}
-@media print{.top .row,.tabs,#asm,.cap button,#vxc,.sel,footer button{display:none!important}body{background:#fff}}
+th.on,td.on{background:var(--acs)}
+.trk{position:relative;height:30px;border-radius:8px;background:var(--line);margin:10px 0 4px}
+.trk span{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--mut);opacity:.5;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+.trk span.on{background:var(--ac);opacity:1}
+.ax{position:relative;height:16px;margin-bottom:10px;font-size:11px;color:var(--mut)}.ax i{position:absolute;font-style:normal;transform:translateX(-50%)}
+.rb{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0}.rb i{display:block}
+.pr{display:none}
+@media print{.pr{display:block!important;margin-bottom:12px}.top .row,.tabs,#asm,.cap button,#vxc,.sel,footer button{display:none!important}body{background:#fff}}
 .hide{display:none}
 .mu{color:var(--mut);font-size:13px}
 footer{color:var(--mut);font-size:12.5px;margin:14px 0}
@@ -104,14 +111,16 @@ footer{color:var(--mut);font-size:12.5px;margin:14px 0}
     </div>
   </div>
 
+  <div class="card pr" id="pr"></div>
+
   <div class="k" id="kp"></div>
 
   <div class="tabs" role="tablist">
     <button data-t="ov" aria-pressed="true">Book overview</button>
     <button data-t="gt" aria-pressed="false">Audit gates</button>
+    <button data-t="hg" aria-pressed="false">Handover &amp; Playbooks</button>
     <button data-t="hl" aria-pressed="false">Health and triggers</button>
     <button data-t="nd" aria-pressed="false">Renewals and expansion</button>
-    <button data-t="hg" aria-pressed="false">Handover gate</button>
     <button data-t="vx" aria-pressed="false">Value and expansion</button>
     <button data-t="tm" aria-pressed="false">Team and product loop</button>
   </div>
@@ -169,7 +178,7 @@ footer{color:var(--mut);font-size:12.5px;margin:14px 0}
 
 <script>
 const $=id=>document.getElementById(id);
-const G=['Scoped','Evidence flowing','Controls and policies','Readiness','Audit underway','Report issued','Expansion planned'],RW=4;
+const G=['Scoped','Evidence flowing','Controls and policies','Readiness','Audit underway','Handover cleared','Expansion planned'],RW=4;
 const A=[
   ['Northwind Fintech',240,['SOC 2','ISO 27001'],0,.4,.5,14,'',['HIPAA',60]],
   ['Helio Health',210,['SOC 2','HIPAA'],0,.12,.6,12,'Custom EHR integration blocked',['ISO 27001',70]],
@@ -190,10 +199,10 @@ const A=[
 ].map(a=>({n:a[0],arr:a[1],fw:a[2],s:a[3],r:a[4],r2:a[5],rn:a[6],why:a[7],x:a[8],sp:a[0]==='Quanta Bio'?[8,14]:null}));
 
 const BL=[
-  ['Custom EHR evidence connector',2,430,3,9,19,'Integrations PM'],
-  ['Multi-entity scoping',2,480,4,10,27,'Platform PM'],
+  ['Custom HRMS ingestion lag',2,430,3,9,19,'Integrations PM'],
+  ['Multi-cloud AWS SCP permission friction',2,480,4,10,27,'Platform PM'],
   ['Auditor evidence-request sync',4,840,2,8,16,'Auditor Ops lead'],
-  ['Bulk access-review reminders',3,560,5,12,21,'Workflow PM'],
+  ['Workflow Checks 2.0 bulk period scheduling',3,560,5,12,21,'Workflow PM'],
   ['Policy approval workflows',2,290,6,13,30,'Workflow PM']
 ];
 const ASM={loss:.35,cm:.5,cb:.25};
@@ -201,13 +210,13 @@ const PRE={pess:{loss:.5,cm:.35,cb:.25},base:{loss:.35,cm:.5,cb:.25},opt:{loss:.
 
 const CH=[
   [0,'ov','Half the enterprise book stalls before its first audit','Enterprise compliance projects run to a fixed audit window. When implementation and Customer Success sit apart, accounts stall at evidence collection and arrive at renewal without a report. Baseline shows how the book looks today.'],
-  [2,'gt','Fix the handoff: every account runs through seven gates','Implementation and CS become one delivery team. Each account gets one owner, a dated plan and a gate from Scoped to Expansion planned. The stuck accounts become visible within days.'],
+  [2,'gt','Fix the handoff: every account runs through seven gates','Implementation and CS become one delivery team. Each account gets one owner, a dated plan and a gate from Scoped to Expansion planned. Gate G5 is the Definition of Done: telemetry thresholds must clear before work hands to CS and Support. The stuck accounts become visible within days.'],
   [5,'gt','Rescue the stuck accounts and review them weekly','A weekly stuck-account review starts. Each blocker gets an owner and a date. Watch the red segments clear and gates advance.'],
-  [9,'hl','A health model built around the audit calendar, with hard triggers','Integration coverage, controls passing, evidence freshness, open gaps and sponsor engagement feed one score. A champion leaving overrides the score and triggers sponsor outreach in 48 hours.'],
+  [9,'hl','A health model built around the audit calendar, with hard triggers','Connector coverage, System Checks passing, Workflow Checks 2.0 completion, evidence freshness and sponsor engagement feed one score. A champion leaving overrides the score and triggers sponsor outreach in 48 hours.'],
   [14,'nd','Renewals and expansion are planned before the audit finishes','Renewals are tied to the audit calendar. When the report is issued, a next-framework play starts 12 weeks ahead of renewal, with Sales.'],
   [18,'tm','Capacity follows the deal flow, and managers get a rigor scorecard','Signed deals turn into implementation hours, so staffing leads volume. The scorecard keeps coaching and plan quality even across the four leads.'],
   [22,'tm','Product blockers become permanent fixes','The top blockers go to Product with ARR attached. Manual workarounds stop once a fix ships.'],
-  [24,'ov','Six months later','Compare baseline with the operating model: fewer stuck accounts, less renewal ARR at risk, and a higher NDR forecast, with a few accounts and blockers still open. Try the Handover gate and Value and expansion tabs. All numbers are assumptions to replace with real data.']
+  [24,'ov','Six months later','Compare baseline with the operating model: fewer stuck accounts, less renewal ARR at risk, and a higher NDR forecast, with a few accounts and blockers still open. Try the Handover & Playbooks and Value and expansion tabs. All numbers are assumptions to replace with real data.']
 ];
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -279,12 +288,12 @@ const ovH=(b,m)=>`
 
 function gtH(){
   const R=calc(w,vm).rows.slice().sort((x,y)=>y.stuck-x.stuck||x.g-y.g);
-  return`<div class="card tw"><h3>Audit gates: ${vm==='m'?'with the operating model':'baseline'}</h3><table><tr><th>Account</th><th>Frameworks</th><th>Gates G0 to G6</th><th>Stage</th><th>Blocker</th><th>Renews</th></tr>${R.map(r=>`<tr><td>${r.a.n}<br><span class="mu">${'$'+r.a.arr+'K'}</span></td><td>${r.a.fw.map(f=>`<span class="c ac">${f}</span>`).join(' ')}</td><td><div class="g7">${G.map((g,i)=>`<i class="${r.started&&i<=r.g?(r.stuck&&i===r.g?'s':'d'):''}"></i>`).join('')}</div></td><td>${r.started?'G'+r.g+' '+G[r.g]:'<span class="c">Booked</span>'}</td><td>${r.stuck?`<span class="c bad">${r.a.why||'Stalled'}</span>`:r.started?'<span class="mu">None</span>':''}</td><td>${r.a.rn<=w?'Renewed':'in '+Math.max(0,Math.round(r.a.rn-w))+' wks'}</td></tr>`).join('')}</table></div>`;
+  return`<div class="card tw"><h3>Audit gates: ${vm==='m'?'with the operating model':'baseline'}</h3><p class="mu">G5 is the Definition of Done. An account is handed to CS and Support only when its telemetry checks clear. See Handover &amp; Playbooks.</p><table><tr><th>Account</th><th>Frameworks</th><th>Gates G0 to G6</th><th>Stage</th><th>Blocker</th><th>Renews</th></tr>${R.map(r=>`<tr><td>${r.a.n}<br><span class="mu">${'$'+r.a.arr+'K'}</span></td><td>${r.a.fw.map(f=>`<span class="c ac">${f}</span>`).join(' ')}</td><td><div class="g7">${G.map((g,i)=>`<i class="${r.started&&i<=r.g?(r.stuck&&i===r.g?'s':'d'):''}"></i>`).join('')}</div></td><td>${r.started?'G'+r.g+' '+G[r.g]:'<span class="c">Booked</span>'}</td><td>${r.stuck?`<span class="c bad">${r.a.why||'Stalled'}</span>`:r.started?'<span class="mu">None</span>':''}</td><td>${r.a.rn<=w?'Renewed':'in '+Math.max(0,Math.round(r.a.rn-w))+' wks'}</td></tr>`).join('')}</table></div>`;
 }
 
 function hlH(){
   const R=calc(w,vm).rows.filter(r=>r.started).sort((x,y)=>x.sc-y.sc).slice(0,10);
-  return`<div class="card tw"><h3>Health score, lowest first</h3><table><tr><th>Account</th><th>Score</th><th>Status</th><th>Hard trigger</th><th>Next action</th></tr>${R.map(r=>`<tr><td>${r.a.n}</td><td><div class="bar"><i style="width:${r.sc}%"></i></div>${r.sc}</td><td>${rg(r.rag)}</td><td>${r.trig?'<span class="c bad">Champion left</span>':'<span class="mu">None</span>'}</td><td>${r.trig?'Exec sponsor outreach within 48 hours':r.stuck?'Rescue plan: '+(r.a.why||'stalled'):r.g>=5&&r.a.rn-w<=12&&r.a.x?'Start '+r.a.x[0]+' play':'On plan'}</td></tr>`).join('')}</table><p class="mu">Score = integration coverage, controls passing, evidence freshness, open gaps and sponsor engagement. A hard trigger overrides the score.</p></div>`;
+  return`<div class="card tw"><h3>Health score, lowest first</h3><table><tr><th>Account</th><th>Score</th><th>Status</th><th>Hard trigger</th><th>Next action</th></tr>${R.map(r=>`<tr><td>${r.a.n}</td><td><div class="bar"><i style="width:${r.sc}%"></i></div>${r.sc}</td><td>${rg(r.rag)}</td><td>${r.trig?'<span class="c bad">Champion left</span>':'<span class="mu">None</span>'}</td><td>${r.trig?'Exec sponsor outreach within 48 hours':r.stuck?'Rescue plan: '+(r.a.why||'stalled'):r.g>=5&&r.a.rn-w<=12&&r.a.x?'Start '+r.a.x[0]+' play':'On plan'}</td></tr>`).join('')}</table><p class="mu">Score = connector coverage, System Checks passing, Workflow Checks 2.0 completion, evidence freshness and sponsor engagement. A hard trigger overrides the score.</p></div>`;
 }
 
 function ndH(){
@@ -301,54 +310,92 @@ function team(){
   const rp=vm==='m'?clamp((w-RW)/16,0,1):0;
   const L=[['Mid-market lead',62,58,20,24],['Enterprise lead',70,66,18,20],['Implementation lead',55,52,25,28],['Technical GRC lead (assumed)',48,45,28,30]];
   $('mg').innerHTML=L.map(l=>`<div style="margin-bottom:8px"><b>${l[0]}</b><div class="mu">Coaching cadence ${Math.round(l[1]+l[3]*rp)}%</div><div class="bar"><i style="width:${l[1]+l[3]*rp}%"></i></div><div class="mu">Plan quality ${Math.round(l[2]+l[4]*rp)}%</div><div class="bar"><i style="width:${l[2]+l[4]*rp}%"></i></div></div>`).join('');
-  $('bl').innerHTML=`<table><tr><th>Blocker</th><th>Accounts</th><th>ARR affected</th><th>Status</th><th>Owner</th><th>Ship week</th><th>Manual hours</th></tr>${BL.map(b=>{const s=vm==='m'?(w>=b[5]?'Fix shipped':w>=b[4]?'Prioritized':w>=b[3]?'Reported':'Unseen'):(w>=b[3]?'Manual workaround':'Unseen'),stop=vm==='m'&&w>=b[5]?b[5]:w,h=Math.max(0,Math.round((stop-b[3])*b[1]*3));return`<tr><td>${b[0]}</td><td>${b[1]*(scaleFull?2:1)}</td><td>${K(b[2])}</td><td><span class="c ${s==='Fix shipped'?'ok':s==='Prioritized'?'ac':s==='Unseen'?'':'wa'}">${s}</span></td><td class="mu">${b[6]}</td><td>${vm==='m'?(w>=b[5]?'Shipped':'Week '+b[5]):'No fix planned'}</td><td>${h*(scaleFull?2:1)}</td></tr>`}).join('')}</table><p class="mu">Manual hours = accounts × 3 hours a week while the workaround lasts (assumed).</p>`;
+  $('bl').innerHTML=`<table><tr><th>Blocker</th><th>Affected accounts</th><th>Blocked ARR</th><th>Status</th><th>Owner</th><th>Ship week</th><th>Manual hours</th></tr>${BL.map(b=>{const s=vm==='m'?(w>=b[5]?'Fix shipped':w>=b[4]?'Prioritized':w>=b[3]?'Reported':'Unseen'):(w>=b[3]?'Manual workaround':'Unseen'),stop=vm==='m'&&w>=b[5]?b[5]:w,h=Math.max(0,Math.round((stop-b[3])*b[1]*3));return`<tr><td>${b[0]}</td><td>${b[1]*(scaleFull?2:1)}</td><td>${K(b[2])}</td><td><span class="c ${s==='Fix shipped'?'ok':s==='Prioritized'?'ac':s==='Unseen'?'':'wa'}">${s}</span></td><td class="mu">${b[6]}</td><td>${vm==='m'?(w>=b[5]?'Shipped':'Week '+b[5]):'No fix planned'}</td><td>${h*(scaleFull?2:1)}</td></tr>`}).join('')}</table><p class="mu">Manual hours = accounts × 3 hours a week while the workaround lasts (assumed).</p>`;
 }
 
 
-/* ---------- Module B: handover gate ---------- */
+/* ---------- Handover & Playbooks: segment matrix, G5 validator, time-to-value ---------- */
+const SEG={
+ mm:{n:'Mid-Market',tag:'Medium-touch',band:'$25K to $75K ARR',audit:28,impl:14,csm:35,il:'1 Implementation Specialist : 14 accounts',cl:'1 CSM : 35 accounts',
+  motion:['Standardised 4-week sprint','Pre-built AI Toolkit and Rule Engine connector templates','Group office hours','Automated G5 telemetry sign-off']},
+ ent:{n:'Enterprise',tag:'High-touch',band:'$75K to $250K+ ARR',audit:45,impl:6,csm:15,il:'1 Dedicated Enterprise Implementation Lead : 6 accounts',cl:'1 Senior CSM : 15 accounts',
+  motion:['Pre-signature Deal Desk scoping (Gate G0)','Custom Consolidated Asset Register and location-based compliance zone mapping','InfoSec permission workshops','Joint CISO, CSM and Support sign-off at Gate G5']}
+};
 const CK=[
- ['Connector and asset coverage','95% or more','p',95,'G1 Evidence flowing','Implementation specialist','Re-authorise failing connectors and sync the asset register'],
- ['System checks passing','85% or more','p',85,'G2 Controls and policies','Solutions architect','Fix failing API controls and re-run the checks'],
- ['Workflow checks assigned','100%','p',100,'G2 Controls and policies','CSM','Give every recurring check a named owner and schedule'],
- ['People ops and policy automation','90% acknowledged, HRMS live','p',90,'G2 Controls and policies','Customer People Ops lead','Turn on joiner and leaver triggers and chase acknowledgements'],
- ['Drift and remediation routing','Slack or Jira routing set up','b',1,'G3 Readiness','Implementation specialist','Route nudges and rule alerts to the customer Slack or Jira'],
- ['Audit window and auditor','Dates locked, auditor workspace ready','b',1,'G4 Audit underway','CSM','Lock audit dates and provision the auditor workspace'],
- ['CS value and expansion baseline','Trust Center live, next framework logged','b',1,'G6 Expansion planned','CSM','Publish the Trust Center and log the next framework in the CRM']
+ ['Core connectors and asset register','95% or more healthy','p',95,'AWS, GCP or Azure, Okta or Google IdP, HRMS, GitHub and the Consolidated Asset Register polling with zero auth errors','Implementation specialist','Re-authorise failing connectors and re-sync the asset register'],
+ ['Automated System Checks passing','85% or more','p',85,'Critical infrastructure and access controls collecting continuous, timestamped evidence','Solutions architect','Fix failing System Checks and re-run evidence collection'],
+ ['Workflow Checks 2.0 assigned','100%','p',100,'Every recurring period-level human check (access reviews, DR drills, vendor reviews) has a named owner and SLA','CSM','Assign an owner and SLA to each recurring check'],
+ ['People ops and policy automation','90% or more of staff','p',90,'HRMS joiner and leaver triggers active and security policies acknowledged','Customer People Ops lead','Turn on joiner and leaver triggers and chase policy acknowledgements'],
+ ['Drift and remediation routing live','AI Nudges and Rule Engine alerts routed','b',1,"Alerts go to the customer's Slack or Jira so basic config tickets do not reach Sprinto Support",'Implementation specialist','Route AI Nudges and Rule Engine alerts to Slack or Jira'],
+ ['Audit window and auditor provisioned','Dates locked, auditor workspace ready','b',1,'Target audit dates locked and the external auditor workspace configured','CSM','Lock audit dates and set up the auditor workspace'],
+ ['CS value and expansion baseline logged','Trust Center live, Day-60 play queued','b',1,'Live Trust Center published and the Day-60 expansion play (ISO 27001, GDPR or ISO 42001) queued in the CRM','CSM','Publish the Trust Center and queue the Day-60 play in the CRM']
 ];
 const HA=[
- {k:'ready',n:'Orbit Logistics',t:'Green, ready',v:[97,91,100,96,1,1,1],note:'All seven checks pass.'},
- {k:'blocked',n:'Helio Health',t:'Blocked, connector drift',v:[82,88,74,93,0,1,0],note:'IdP and MDM connectors have authentication errors, so coverage fell below target.'},
- {k:'override',n:'Cobalt Insure',t:'Override requested',v:[96,79,100,91,1,1,1],note:'One check is under target. The CSM asks to exit hypercare anyway because the audit date is close.'}
+ {k:'fin',n:'FinVault Corp',arr:180,seg:'Enterprise',v:[97,92,100,95,1,1,1],note:'Connectors, System Checks and Workflow Checks 2.0 all meet their thresholds.'},
+ {k:'cloud',n:'CloudPulse AI',arr:65,seg:'Mid-Market',v:[88,90,81,93,0,1,0],note:'The HRMS and GitHub connectors show authentication errors, alert routing is not set up, and the Trust Center is not published.'},
+ {k:'med',n:'MedBridge Health',arr:140,seg:'Enterprise',v:[96,82,100,91,1,1,1],note:'System Checks are at 82%, below the 85% threshold. The CSM asks for an exception because the audit date is close.'}
 ];
-let hgA='ready',hgM='gated',hgOv=false;
+const TTV=[
+ {d:'Days 7 to 14',t:'Operational visibility',o:'Connectors are live, System Checks are collecting evidence, and the CISO or CTO sees a real-time readiness score.',g:'Gates G1 to G2',w:'Implementation'},
+ {d:'Days 28 to 45',t:'Audit readiness',o:'Workflow Checks 2.0 are complete, there is zero critical drift, and the first external audit passes on schedule. Targets: 28 days Mid-Market, 45 days Enterprise.',g:'Gates G3 to G5 (handover clears at G5)',w:'Implementation, then CS'},
+ {d:'Days 60 to 90',t:'Revenue and sales acceleration',o:'A live Trust Center is shared with prospects and AI Security Questionnaires cut response time from hours to minutes. That triggers the Day-60 multi-framework expansion, using about 90% control reuse.',g:'Gate G6 Expansion planned',w:'CS and Sales'}
+];
+let seg='mm',hgA='fin',hgOv=false,ttv=2;
 const pass=(c,x)=>c[2]==='p'?x>=c[3]:!!x;
+const f1=n=>(Math.round(n*10)/10).toString();
+function segH(){
+  const rows=[['Segment',x=>x.n+' ('+x.tag+')'],['Contract size',x=>x.band],['Target time-to-first-audit',x=>'<b>'+x.audit+' days</b>'],['Implementation pod',x=>x.il],['CSM pod',x=>x.cl],['Delivery motion',x=>'<ul style="margin:0;padding-left:16px">'+x.motion.map(m=>'<li>'+m+'</li>').join('')+'</ul>'],['Headcount per 100 accounts',x=>Math.ceil(100/x.impl)+' implementation, '+Math.ceil(100/x.csm)+' CS']];
+  return`<div class="card"><h3>A. Segment playbook matrix: SMB speed, productised upmarket</h3>
+  <div class="sel"><button onclick="seg='mm';render()" aria-pressed="${seg==='mm'}">Mid-Market track</button><button onclick="seg='ent';render()" aria-pressed="${seg==='ent'}">Enterprise track</button></div>
+  <div class="tw"><table><tr><th></th><th class="${seg==='mm'?'on':''}">Mid-Market</th><th class="${seg==='ent'?'on':''}">Enterprise</th></tr>${rows.map(r=>`<tr><td class="mu" style="vertical-align:top">${r[0]}</td><td class="${seg==='mm'?'on':''}" style="white-space:normal;vertical-align:top">${r[1](SEG.mm)}</td><td class="${seg==='ent'?'on':''}" style="white-space:normal;vertical-align:top">${r[1](SEG.ent)}</td></tr>`).join('')}</table></div>
+  <p class="mu">Both tracks run the same gates and the same Gate G5 rule. Only the human touch changes, so the Mid-Market pod grows with automation rather than headcount. Ratios and targets are proposals to test against real data.</p></div>`;
+}
 function hgR(){
-  const a=HA.find(x=>x.k===hgA),res=CK.map((c,i)=>({c,x:a.v[i],ok:pass(c,a.v[i])})),f=res.filter(r=>!r.ok).length;
-  const ov=a.k==='override'&&hgOv,open=f===0||ov;
-  const ET=4+6*f,GT=4+Math.round(1.5*f),EH=Math.round(ET*1.5),GH=GT,EHl=Math.max(40,92-8*f),GHl=92-2*f,mode=hgM;
-  const col=(t,tk,hr,hl,on)=>`<div class="sc ${on?'on':''}"><h3>${t}</h3><span class="mu">90-day support tickets</span><b class="big">${tk}</b><span class="mu">CSM reactive hours</span><b class="big">${hr}</b><span class="mu">Renewal health (out of 100)</span><b class="big">${hl}</b></div>`;
-  $('hg').innerHTML=`<div class="card">
-    <h3>Handover gate: seven checks before Implementation exits hypercare</h3>
-    <div class="sel">${HA.map(x=>`<button onclick="hgA='${x.k}';hgOv=false;render()" aria-pressed="${hgA===x.k}">${x.n} · ${x.t}</button>`).join('')}</div>
-    <p class="mu">${a.note}</p>
-    <div class="verdict ${f===0?'ok':ov?'wa':'bad'}">${f===0?'Gate passed: ready to exit hypercare':ov?'Override approved: exit allowed with accepted risk':'Gate closed: '+f+' check'+(f>1?'s':'')+' failing'}</div>
-    <div class="tw"><table><tr><th>Check</th><th>Target</th><th>Actual</th><th>Result</th><th>Maps to gate</th><th>Owner</th><th>Next action</th></tr>
-    ${res.map(r=>`<tr><td>${r.c[0]}</td><td class="mu">${r.c[1]}</td><td>${r.c[2]==='p'?r.x+'%':r.x?'Yes':'No'}</td><td>${r.ok?'<span class="c ok">Pass</span>':'<span class="c bad">Fail</span>'}</td><td class="mu">${r.c[4]}</td><td>${r.ok?'':r.c[5]}</td><td>${r.ok?'':r.c[6]}</td></tr>`).join('')}</table></div>
-    ${a.k==='override'?`<div style="margin-top:10px"><button class="cta" onclick="hgOv=!hgOv;render()">${hgOv?'Withdraw override':'Approve override as VP CX'}</button> <span class="mu">${hgOv?'Approved. Expires in 14 days. Risk accepted: six system controls may fail at audit. Compensating step: weekly check by the solutions architect.':'Pending. An override needs a named approver, an expiry date, and the risk written down.'}</span></div>`:''}
+  const a=HA.find(x=>x.k===hgA),res=CK.map((c,i)=>({c,x:a.v[i],ok:pass(c,a.v[i])})),f=res.filter(r=>!r.ok).length,gated=vm==='m',exc=a.k==='med'&&hgOv&&f===1;
+  const badge=r=>r.ok?'<span class="c ok">PASS</span>':exc?'<span class="c wa">EXCEPTION APPROVED</span>':gated?'<span class="c bad">FAIL / BLOCKED</span>':'<span class="c bad">FAIL, NOT ENFORCED</span>';
+  let cls,txt;
+  if(!gated){cls=f?'wa':'ok';txt=f?'CALENDAR-BASED HANDOVER AT DAY 30: '+f+' failing check'+(f>1?'s go':' goes')+' to CS and Support unchecked':'CALENDAR-BASED HANDOVER AT DAY 30: telemetry happens to pass'}
+  else if(f===0){cls='ok';txt='HANDOVER STATUS: CLEARED FOR CS & SUPPORT'}
+  else if(exc){cls='wa';txt='HANDOVER STATUS: CLEARED WITH AN APPROVED EXCEPTION'}
+  else{cls='bad';txt='HANDOVER BLOCKED AT GATE G5: '+f+' check'+(f>1?'s':'')+' failing'}
+  const loss=Math.round(ASM.loss*100)+'%';
+  const box=(t,items,on)=>`<div class="sc ${on?'on':''}"><h3>${t}</h3>${items.map(i=>`<span class="mu">${i[0]}</span><b class="big">${i[1]}</b>`).join('')}</div>`;
+  $('hg').innerHTML=segH()+`<div class="card" style="margin-top:12px">
+    <h3>B. Gate G5 validator: Implementation to CS and Support</h3>
+    <div class="sel"><span class="mu">Handover model</span><button onclick="vm='b';render()" aria-pressed="${vm==='b'}">Baseline: calendar-based</button><button onclick="vm='m';render()" aria-pressed="${vm==='m'}">With operating model: telemetry-gated</button></div>
+    <div class="sel">${HA.map(x=>`<button onclick="hgA='${x.k}';hgOv=false;render()" aria-pressed="${hgA===x.k}">${x.n} · $${x.arr}K · ${x.seg}</button>`).join('')}</div>
+    <p class="mu">${a.note} These are illustrative sample accounts, not part of the 16-account book.</p>
+    <div class="verdict ${cls}">${txt}</div>
+    <div class="tw"><table><tr><th>Check</th><th>Telemetry vs threshold</th><th>Status</th><th>Owner and next action</th></tr>
+    ${res.map(r=>`<tr><td style="white-space:normal;min-width:220px"><b>${r.c[0]}</b><br><span class="mu">${r.c[4]}</span></td><td>${r.c[2]==='p'?r.x+'% vs '+r.c[3]+'%':(r.x?'Yes':'No')+' vs required'}</td><td>${badge(r)}</td><td style="white-space:normal">${r.ok?'<span class="mu">None</span>':r.c[5]+': '+r.c[6]}</td></tr>`).join('')}</table></div>
+    ${a.k==='med'?`<div style="margin-top:10px"><button class="cta" onclick="hgOv=!hgOv;render()">${hgOv?'Withdraw exception':'Approve exception as VP CX'}</button> <span class="mu">${hgOv?'Approved. Expires in 14 days. Risk accepted: System Checks may fail at audit. Compensating step: weekly review by the solutions architect.':'Pending. An exception needs a named approver, an expiry date and the risk written down.'}</span></div>`:''}
+    <h3 style="margin-top:14px">Premature handover versus gated handover (90 days)</h3>
+    <div class="g2">${box('Premature handover (baseline)',[['Post go-live Support ticket spike','3.4×'],['CSM reactive firefighting','11 hrs a week'],['At-risk renewal ARR lost',loss]],!gated)}${box('Gated handover (with operating model)',[['Day 1 to 30 Support tickets','68% fewer'],['First audit','On time'],['Handoff','Clean, into the Day-60 play']],gated)}</div>
+    <p class="mu">Impact figures are assumptions to replace with real ticket and renewal data. The renewal loss follows the slider on the Renewals tab.</p>
   </div>
-  <div class="card" style="margin-top:12px">
-    <h3>Early handover versus gated handover (90 days after handover)</h3>
-    <div class="sel"><button onclick="hgM='early';render()" aria-pressed="${mode==='early'}">Simulate early handover</button><button onclick="hgM='gated';render()" aria-pressed="${mode==='gated'}">Simulate gated handover</button></div>
-    <div class="g2">${col('Early handover',ET,EH,EHl,mode==='early')}${col('Gated handover',GT,GH,GHl,mode==='gated')}</div>
-    <p class="mu">${open&&f>0?'With the override the account leaves hypercare early, so it behaves like the early path.':''} Assumptions: each failing check adds about 6 setup tickets in 90 days if handed over early, and about 1.5 if fixed at the gate; 4 baseline tickets; 1.5 CSM hours per early ticket and 1 hour per gated ticket; renewal health starts at 92 and loses 8 points per failing check if early, 2 if gated. Replace with real ticket data.</p>
-  </div>`;
+  <div class="card" style="margin-top:12px">${ttvH()}</div>`;
+}
+function ttvH(){
+  const seg3=[[7,14],[28,45],[60,90]],NG=.05,UP=[.3,.4,.5],cb=ASM.cb,cm=ASM.cm,pc=n=>f1(n*100)+'%',ndr=(c,u)=>100*(1-NG+c*u),cell=v=>`<td${v>=115?' class="on"':''}><b>${f1(v)}%</b></td>`;
+  const m=TTV[ttv-1];
+  return`<h3>C. Time-to-value milestones and cross-framework NDR</h3>
+  <div class="sel">${TTV.map((x,i)=>`<button onclick="ttv=${i+1};render()" aria-pressed="${ttv===i+1}">Milestone ${i+1}: ${x.d}</button>`).join('')}</div>
+  <div class="trk">${seg3.map((r,i)=>`<span class="${ttv===i+1?'on':''}" style="left:${r[0]/90*100}%;width:${(r[1]-r[0])/90*100}%">M${i+1}</span>`).join('')}</div>
+  <div class="ax">${[0,30,60,90].map(d=>`<i style="left:${d/90*100}%;${d===0?'transform:none':d===90?'transform:translateX(-100%)':''}">Day ${d}</i>`).join('')}</div>
+  <div class="verdict ok" style="background:var(--acs);color:var(--ac)">Milestone ${ttv} · ${m.d} · ${m.t}</div>
+  <p>${m.o}</p><p class="mu">${m.g}. Led by: ${m.w}.</p>
+  <h3 style="margin-top:12px">How the Day-60 play turns into NDR</h3>
+  <div class="tw"><table><tr><th>Scenario</th>${UP.map(u=>`<th>ACV uplift ${pc(u)}</th>`).join('')}</tr>
+   <tr><td>No pre-renewal play (${pc(cb)} close)</td>${UP.map(u=>cell(ndr(cb,u))).join('')}</tr>
+   <tr><td>Day-60 play with about 90% control reuse (${pc(cm)} close)</td>${UP.map(u=>cell(ndr(cm,u))).join('')}</tr></table></div>
+  <p class="mu">NDR = 100% − gross loss (5%, assumed) + close rate × ACV uplift. Highlighted cells meet the 115% to 120% target. At a 50% close rate that needs a 40% to 50% uplift. Close rates come from the Renewals tab sliders. The 30% to 50% uplift is a target to validate, not a measured result.</p>`;
 }
 
 /* ---------- Module C: value and expansion ---------- */
 let vsc=1,vtr='ai';
 const TR={
- ai:['AI governance pack','ISO 42001, EU AI Act and NIST AI RMF frameworks added on the same control set'],
- up:['Trust Center and AI security questionnaire','Share live security posture with enterprise buyers and answer questionnaires faster'],
+ ai:['AI governance pack','ISO 42001 and EU AI Act governance (NIST AI RMF can follow) added on the same control set'],
+ up:['Trust Center and AI Security Questionnaire Pro','Share live security posture with enterprise buyers and answer questionnaires faster'],
  gl:['Location-based compliance management','Manage region and office requirements across new locations']
 };
 function vxR(){
@@ -369,6 +416,12 @@ function vxR(){
    <div class="card"><h3>Recommended expansion play, day 60 after the audit</h3>
     <p><span class="c ac">${tr[0]}</span></p><p class="mu">${tr[1]}</p>
     <p class="mu">Because about 90% of controls are reused across frameworks (assumed), adding a framework costs roughly <b>${f0(addA)} hours</b> a quarter instead of <b>${f0(addM)}</b> manually.</p></div></div>
+  <div class="card" style="margin-top:12px"><h3>Why expansion lifts: about 90% control reuse across ISO 27001, GDPR and ISO 42001</h3>
+   <div class="rb"><i style="width:90%;background:var(--ac)"></i><i style="width:10%;background:var(--mut);opacity:.45"></i></div>
+   <p class="mu">Purple: controls already collecting evidence and reused. Grey: net-new controls for the added framework.</p>
+   <div class="tw"><table><tr><th>Trigger</th><th>Play</th><th>What carries over</th><th>Close rate</th></tr>
+   ${[['ai','AI product launch','ISO 42001 and EU AI Act governance','Access, change and risk controls already collecting evidence'],['up','Enterprise upmarket push','Trust Center and AI Security Questionnaire Pro','Live control evidence feeds the Trust Center and questionnaire answers'],['gl','Multi-office expansion','Location-Based Compliance Management','The asset register and policies extend by location']].map(r=>`<tr><td${vtr===r[0]?' class="on"':''}><b>${r[1]}</b></td><td style="white-space:normal">${r[2]}</td><td style="white-space:normal" class="mu">${r[3]}</td><td>${Math.round(ASM.cb*100)}% to ${Math.round(ASM.cm*100)}%</td></tr>`).join('')}</table></div>
+   <p class="mu">The close-rate lift is the assumption set on the Renewals tab: without a pre-renewal play versus with one.</p></div>
   <details class="card" style="margin-top:12px"><summary>How this is calculated</summary>
    <p class="mu">Questionnaire hours saved = questionnaires × (6 − 0.42) × scenario factor (${vsc}). Evidence hours saved = (80 × frameworks × size factor − 30 × size factor × (1 + (frameworks − 1) × 10%)) × scenario factor. Size factor = employees ÷ 150, limited to 0.5 to 3. Cost avoided = hours × $75. Deal value = questionnaires × 25% tied to live deals × $40K average deal. Every constant is an assumption to replace with the customer's data. Product names and the 90% reuse figure follow public positioning and should be verified before you present them.</p></details>`;
 }
@@ -379,8 +432,18 @@ function show(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
 }
 
+function prH(b,m){
+  const x=vm==='m'?m:b,mu=scaleFull?2:1;
+  return`<h2 style="margin:0 0 8px;font-size:18px">Executive one-pager: Trust Delivery Control Tower</h2>
+  <div class="g2"><div><h3>Time-to-first-audit targets</h3><p class="mu">Mid-Market (Medium-Touch, $25K to $75K): <b>28 days</b><br>Enterprise (High-Touch, $75K to $250K+): <b>45 days</b></p>
+  <h3>Gate G5 automated handover rule</h3><p class="mu">No handover to CS and Support until seven telemetry checks pass: connectors at 95% or more, System Checks at 85% or more, Workflow Checks 2.0 at 100%, 90% or more of staff on policy, alert routing live, audit window and auditor set, Trust Center live with the Day-60 play queued. Exceptions need a named approver and an expiry.</p></div>
+  <div><h3>NDR target</h3><p class="mu"><b>115% to 120%</b> through the Day-60 multi-framework expansion, using about 90% control reuse.</p>
+  <h3>Snapshot: Week ${Math.floor(w)}, ${vm==='m'?'with operating model':'baseline'}</h3><p class="mu">Stuck before first audit: <b>${x.stuck*mu}</b><br>Average gate reached: <b>G${x.avg.toFixed(1)}</b><br>Renewal ARR at risk (12 wks): <b>${K(x.risk)}</b><br>NDR forecast, renewed cohort: <b>${x.ndr==null?'n/a':x.ndr+'%'}</b></p></div></div>
+  <p class="mu">Synthetic data, independent prototype, not Sprinto's product. All targets and rates are assumptions.</p>`;
+}
 function render(){
   const b=calc(w,'b'),m=calc(w,'m');
+  $('pr').innerHTML=prH(b,m);
   $('wk').textContent='Week '+Math.floor(w);
   $('sc').value=w;
   $('kp').innerHTML=kpis(b,m);
